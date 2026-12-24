@@ -1,0 +1,1174 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DIY儿童环保小沙发制作全案（落地施工版）</title>
+  <!-- 引入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: '#FAF7F2',
+            khaki: '#EFE7DC',
+            sand: '#E2D4C3',
+            caramel: '#B57B52',
+            caramelDark: '#8F5D3A',
+            morandi: '#688B76',
+            morandiLight: '#E8F0EB',
+            ink: '#3A322C',
+            muted: '#73685F',
+          },
+          fontFamily: {
+            sans: ['"PingFang SC"', '"Hiragino Sans GB"', '"Microsoft YaHei"', 'Inter', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    html {
+      scroll-behavior: smooth;
+    }
+    body {
+      background-color: #FAF7F2;
+      color: #3A322C;
+    }
+
+    /* PPT 演示模式样式 */
+    body.ppt-mode .slide-section {
+      display: none;
+    }
+    body.ppt-mode .slide-section.active-slide {
+      display: block;
+      animation: fadeSlideIn 0.35s ease-out;
+    }
+    body.ppt-mode #web-toc {
+      display: none;
+    }
+    body.ppt-mode #ppt-controls {
+      display: flex;
+    }
+    body:not(.ppt-mode) #ppt-controls {
+      display: none;
+    }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 交互式裁剪图 SVG 样式 */
+    .pattern-piece {
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .pattern-piece:hover .piece-bg {
+      filter: brightness(0.95);
+      stroke: #B57B52;
+      stroke-width: 2.5;
+    }
+    .pattern-piece.selected .piece-bg {
+      fill: #FDECE0 !important;
+      stroke: #B57B52 !important;
+      stroke-width: 3 !important;
+    }
+
+    /* 成品图呼吸灯标注点 */
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 0.95; }
+      50% { transform: scale(1.22); opacity: 1; }
+    }
+    .callout-dot {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: pulseDot 2.2s infinite ease-in-out;
+    }
+
+    /* 自定义勾选框 */
+    .custom-check:checked + div {
+      background-color: #688B76;
+      border-color: #688B76;
+    }
+    .custom-check:checked + div svg {
+      opacity: 1;
+    }
+    .custom-check:checked ~ .check-label {
+      text-decoration: line-through;
+      color: #9A8F86;
+    }
+
+    /* 打印 / 导出 PDF 专用样式 */
+    @media print {
+      body {
+        background: #FFFFFF !important;
+        color: #111111 !important;
+      }
+      #top-header, #web-toc, #ppt-controls, .no-print {
+        display: none !important;
+      }
+      body.ppt-mode .slide-section {
+        display: block !important;
+      }
+      .slide-section {
+        break-inside: avoid;
+        page-break-inside: avoid;
+        box-shadow: none !important;
+        border: 1px solid #DDD !important;
+        margin-bottom: 16px !important;
+      }
+    }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-caramel/20 selection:text-caramelDark">
+
+  <!-- 顶部吸顶导航栏与进度条 -->
+  <header id="top-header" class="sticky top-0 z-40 bg-cream/95 backdrop-blur-md border-b border-sand/70 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 py-3">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <!-- 品牌标题 -->
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-caramel text-white flex items-center justify-center shadow-sm shrink-0">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 11V8a3 3 0 013-3h10a3 3 0 013 3v3m-16 0a2 2 0 00-2 2v4a2 2 0 002 2h16a2 2 0 002-2v-4a2 2 0 00-2-2m-16 0h16"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-base sm:text-lg font-bold text-ink leading-tight">DIY儿童环保小沙发制作全案</h1>
+            <p class="text-xs text-muted">落地施工版 · 适合家长与车缝阿姨对照操作</p>
+          </div>
+        </div>
+
+        <!-- 模式切换与打印按钮 -->
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="inline-flex rounded-xl bg-khaki p-1 border border-sand">
+            <button id="btn-web-mode" onclick="setMode('web')" class="px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg transition-all bg-white text-caramelDark shadow-sm">
+              网页全景指南
+            </button>
+            <button id="btn-ppt-mode" onclick="setMode('ppt')" class="px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg transition-all text-muted hover:text-ink">
+              PPT十页演示
+            </button>
+          </div>
+          <button onclick="window.print()" class="px-3 py-2 text-xs sm:text-sm font-medium rounded-xl bg-morandi text-white hover:bg-morandi/90 transition-colors flex items-center gap-1.5 shadow-sm">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
+            </svg>
+            <span class="hidden sm:inline">打印/导出PDF</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 顶部施工进度条 -->
+      <div class="mt-3 pt-2.5 border-t border-sand/50 flex items-center gap-3">
+        <span class="text-xs font-semibold text-muted shrink-0">施工总进度</span>
+        <div class="flex-1 h-2.5 bg-khaki rounded-full overflow-hidden border border-sand/60">
+          <div id="progress-bar" class="h-full bg-gradient-to-r from-morandi to-caramel rounded-full transition-all duration-300" style="width: 10%;"></div>
+        </div>
+        <span id="progress-text" class="text-xs font-bold text-morandi shrink-0">1 / 10 项已完成 (10%)</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- 网页模式快捷导航条 -->
+  <nav id="web-toc" class="max-w-6xl mx-auto px-4 pt-5 pb-1 no-print">
+    <div class="flex items-center gap-2 overflow-x-auto pb-2 text-xs sm:text-sm">
+      <a href="#slide-1" class="px-3 py-1.5 rounded-full bg-white border border-sand text-muted hover:text-caramelDark hover:border-caramel shrink-0 transition">P1-2 概览预算</a>
+      <a href="#slide-3" class="px-3 py-1.5 rounded-full bg-white border border-sand text-muted hover:text-caramelDark hover:border-caramel shrink-0 transition">P3 采购清单</a>
+      <a href="#slide-4" class="px-3 py-1.5 rounded-full bg-white border border-sand text-muted hover:text-caramelDark hover:border-caramel shrink-0 transition">P4 安全防线</a>
+      <a href="#slide-5" class="px-3 py-1.5 rounded-full bg-white border border-sand text-muted hover:text-caramelDark hover:border-caramel shrink-0 transition">P5 五步流程</a>
+      <a href="#slide-6" class="px-3 py-1.5 rounded-full bg-white border border-sand text-muted hover:text-caramelDark hover:border-caramel shrink-0 transition">P6 海绵数控图</a>
+      <a href="#slide-7" class="px-3 py-1.5 rounded-full bg-white border border-sand text-muted hover:text-caramelDark hover:border-caramel shrink-0 transition">P7 异形拓印</a>
+      <a href="#slide-8" class="px-3 py-1.5 rounded-full bg-caramel/10 border border-caramel/40 text-caramelDark font-semibold shrink-0 transition">P8 交互裁剪缝合图</a>
+      <a href="#slide-9" class="px-3 py-1.5 rounded-full bg-white border border-sand text-muted hover:text-caramelDark hover:border-caramel shrink-0 transition">P9 成品效果图</a>
+      <a href="#slide-10" class="px-3 py-1.5 rounded-full bg-white border border-sand text-muted hover:text-caramelDark hover:border-caramel shrink-0 transition">P10 验收防坑</a>
+    </div>
+  </nav>
+
+  <!-- 主内容区（包含 P1 - P10 十页结构） -->
+  <main class="max-w-6xl mx-auto px-4 py-4 pb-24 space-y-6">
+
+    <!-- ==================== P1：封面与项目定位 ==================== -->
+    <section id="slide-1" data-slide="1" class="slide-section active-slide bg-gradient-to-br from-white via-cream to-khaki/60 rounded-3xl border border-sand shadow-sm p-6 sm:p-10 relative overflow-hidden">
+      <div class="flex flex-col lg:flex-row items-center gap-8">
+        <div class="flex-1 space-y-5">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-morandiLight text-morandi text-xs font-bold tracking-wide">
+            <span>P01 / 10</span>
+            <span>·</span>
+            <span>母婴手作工坊 · 落地施工方案</span>
+          </div>
+          <h2 class="text-2xl sm:text-4xl font-extrabold text-ink leading-snug">
+            DIY 儿童环保小沙发<br/>
+            <span class="text-caramel">安全 · 省钱 · 照图即做</span>
+          </h2>
+          <p class="text-sm sm:text-base text-muted leading-relaxed">
+            专为 <strong>1~3 岁宝宝</strong>设计的家庭手工落地项目。采用低重心防侧翻结构、全软包无硬角设计，结合数控定制环保海绵与现有车用顶棚绒面料，让家长买得放心、阿姨车缝顺手。
+          </p>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-2">
+            <div class="bg-white/90 rounded-2xl p-3.5 border border-sand/80">
+              <div class="text-xs text-muted">适用年龄</div>
+              <div class="text-lg font-bold text-ink mt-0.5">1 - 3 岁</div>
+            </div>
+            <div class="bg-white/90 rounded-2xl p-3.5 border border-sand/80">
+              <div class="text-xs text-muted">总预算预估</div>
+              <div class="text-lg font-bold text-caramel mt-0.5">150 - 250 元</div>
+            </div>
+            <div class="bg-white/90 rounded-2xl p-3.5 border border-sand/80 col-span-2 sm:col-span-1">
+              <div class="text-xs text-muted">安全等级</div>
+              <div class="text-lg font-bold text-morandi mt-0.5">车用环保 + 纯棉内胆</div>
+            </div>
+          </div>
+        </div>
+        <!-- 封面迷你示意图 -->
+        <div class="w-full lg:w-80 bg-white rounded-2xl p-5 border border-sand shadow-sm flex flex-col items-center">
+          <svg viewBox="0 0 260 200" class="w-full h-auto">
+            <ellipse cx="130" cy="178" rx="95" ry="12" fill="#E8DFD3"/>
+            <!-- 小耳朵 -->
+            <ellipse cx="82" cy="48" rx="14" ry="16" fill="#D9C5B2" stroke="#B57B52" stroke-width="2"/>
+            <ellipse cx="178" cy="48" rx="14" ry="16" fill="#D9C5B2" stroke="#B57B52" stroke-width="2"/>
+            <!-- 靠背 -->
+            <rect x="65" y="45" width="130" height="82" rx="26" fill="#EFE7DC" stroke="#B57B52" stroke-width="2"/>
+            <!-- 坐垫 -->
+            <rect x="65" y="108" width="130" height="62" rx="18" fill="#E8DFD3" stroke="#B57B52" stroke-width="2"/>
+            <!-- 左右扶手 -->
+            <rect x="42" y="88" width="36" height="82" rx="18" fill="#F5EFE6" stroke="#B57B52" stroke-width="2"/>
+            <rect x="182" y="88" width="36" height="82" rx="18" fill="#F5EFE6" stroke="#B57B52" stroke-width="2"/>
+            <!-- 底部虚线示意拉链 -->
+            <path d="M 70 165 L 190 165" stroke="#688B76" stroke-width="2" stroke-dasharray="5 4"/>
+            <text x="130" y="182" text-anchor="middle" font-size="11" fill="#73685F" font-weight="bold">全软包 · 低重心防侧翻</text>
+          </svg>
+          <p class="text-xs text-muted mt-2 text-center">点击顶部可切换【PPT十页演示】逐页给家人看</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== P2：项目概览与预算评估 ==================== -->
+    <section id="slide-2" data-slide="2" class="slide-section bg-white rounded-3xl border border-sand shadow-sm p-6 sm:p-8">
+      <div class="flex items-center justify-between mb-6">
+        <div>
+          <span class="text-xs font-bold text-morandi bg-morandiLight px-2.5 py-1 rounded-full">P02 / 10 · 概览与预算</span>
+          <h3 class="text-xl sm:text-2xl font-bold text-ink mt-2">项目预算评估与核心优势</h3>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <!-- 预算卡片 -->
+        <div class="bg-gradient-to-br from-caramel to-caramelDark text-white rounded-2xl p-6 flex flex-col justify-between shadow-sm">
+          <div>
+            <div class="text-xs opacity-90 font-medium">预计总投入成本</div>
+            <div class="text-3xl sm:text-4xl font-extrabold mt-2">¥150 ~ 250</div>
+            <p class="text-xs opacity-90 mt-2 leading-relaxed">远低于市面上动辄 400~800 元的同规格环保儿童沙发，且用料完全透明可控。</p>
+          </div>
+          <div class="mt-5 pt-4 border-t border-white/20 text-xs space-y-1.5">
+            <div class="flex justify-between"><span>高密度数控定制海绵</span><span class="font-bold">约 ¥100~160</span></div>
+            <div class="flex justify-between"><span>2m×3m 车用顶棚绒</span><span class="font-bold text-amber-200">已有 (省¥100+)</span></div>
+            <div class="flex justify-between"><span>水性胶/拉链/防滑底布</span><span class="font-bold">约 ¥40~60</span></div>
+          </div>
+        </div>
+
+        <!-- 优势一：数控免工具 -->
+        <div class="bg-cream rounded-2xl p-5 border border-sand flex flex-col justify-between">
+          <div>
+            <div class="w-10 h-10 rounded-xl bg-morandiLight text-morandi flex items-center justify-center font-bold mb-3">01</div>
+            <h4 class="font-bold text-ink text-base">海绵厂数控切割，免买工具</h4>
+            <p class="text-sm text-muted mt-2 leading-relaxed">
+              无需自己买电热丝或海绵锯，直接把尺寸发给海绵加工厂，备注切出<strong>后倾斜角</strong>与<strong>圆角</strong>，到手边缘平整精准，直接涂环保胶粘合即可。
+            </p>
+          </div>
+          <div class="mt-4 text-xs text-morandi font-semibold">✓ 省去手工切割误差与碎屑</div>
+        </div>
+
+        <!-- 优势二：面料富余利用 -->
+        <div class="bg-cream rounded-2xl p-5 border border-sand flex flex-col justify-between">
+          <div>
+            <div class="w-10 h-10 rounded-xl bg-caramel/15 text-caramelDark flex items-center justify-center font-bold mb-3">02</div>
+            <h4 class="font-bold text-ink text-base">6㎡ 顶棚绒超富余，一布多用</h4>
+            <p class="text-sm text-muted mt-2 leading-relaxed">
+              现有 <strong>2m × 3m（共 6㎡，幅宽约 1.5m）</strong> 车用顶棚绒面料，全部裁片按<strong>单向顺毛</strong>排版依然绰绰有余。
+            </p>
+          </div>
+          <div class="mt-4 p-2.5 rounded-xl bg-white border border-sand text-xs text-caramelDark">
+            💡 <strong>延伸玩法：</strong>余料可顺手给宝宝缝 1~2 个配套小抱枕或小方凳！
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== P3：可勾选采购清单与物料规范 ==================== -->
+    <section id="slide-3" data-slide="3" class="slide-section bg-white rounded-3xl border border-sand shadow-sm p-6 sm:p-8">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6">
+        <div>
+          <span class="text-xs font-bold text-morandi bg-morandiLight px-2.5 py-1 rounded-full">P03 / 10 · 备料清单</span>
+          <h3 class="text-xl sm:text-2xl font-bold text-ink mt-2">可勾选采购清单与物料规范</h3>
+        </div>
+        <span class="text-xs text-muted">点击前方方框即可标记已备齐，同步更新顶部进度条</span>
+      </div>
+
+      <div class="space-y-3" id="procurement-list">
+        <!-- 物料 1 -->
+        <label class="flex items-start gap-3.5 p-4 rounded-2xl bg-cream border border-sand hover:border-caramel/50 cursor-pointer transition">
+          <input type="checkbox" class="custom-check progress-item sr-only" data-id="mat-1" />
+          <div class="w-5 h-5 mt-0.5 rounded-md border-2 border-caramel/60 bg-white flex items-center justify-center shrink-0 transition">
+            <svg class="w-3.5 h-3.5 text-white opacity-0 transition" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+          </div>
+          <div class="check-label flex-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="font-bold text-ink">1. 骨架层：高密度车用级环保定型海绵（35D - 45D）</span>
+              <span class="text-xs px-2 py-0.5 rounded-full bg-caramel/15 text-caramelDark font-medium">核心主材</span>
+            </div>
+            <p class="text-xs sm:text-sm text-muted mt-1">发尺寸给厂家数控切割，务必备注“靠背后倾斜角”和“顶部/扶手圆角”。</p>
+          </div>
+        </label>
+
+        <!-- 物料 2 -->
+        <label class="flex items-start gap-3.5 p-4 rounded-2xl bg-cream border border-sand hover:border-caramel/50 cursor-pointer transition">
+          <input type="checkbox" class="custom-check progress-item sr-only" data-id="mat-2" />
+          <div class="w-5 h-5 mt-0.5 rounded-md border-2 border-caramel/60 bg-white flex items-center justify-center shrink-0 transition">
+            <svg class="w-3.5 h-3.5 text-white opacity-0 transition" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+          </div>
+          <div class="check-label flex-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="font-bold text-ink">2. 粘合层：水性海绵胶 或 环保专用喷胶</span>
+              <span class="text-xs px-2 py-0.5 rounded-full bg-red-100 text-red-700 font-medium">严禁普通黄胶/万能胶</span>
+            </div>
+            <p class="text-xs sm:text-sm text-muted mt-1">以水为溶剂，干燥后无毒无味，用于粘合海绵底座、靠背与扶手模块。</p>
+          </div>
+        </label>
+
+        <!-- 物料 3 -->
+        <label class="flex items-start gap-3.5 p-4 rounded-2xl bg-cream border border-sand hover:border-caramel/50 cursor-pointer transition">
+          <input type="checkbox" class="custom-check progress-item sr-only" data-id="mat-3" />
+          <div class="w-5 h-5 mt-0.5 rounded-md border-2 border-caramel/60 bg-white flex items-center justify-center shrink-0 transition">
+            <svg class="w-3.5 h-3.5 text-white opacity-0 transition" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+          </div>
+          <div class="check-label flex-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="font-bold text-ink">3. 内胆层：全棉旧床单（或纯棉布）+ 内胆铺棉</span>
+              <span class="text-xs px-2 py-0.5 rounded-full bg-morandiLight text-morandi font-medium">物理隔离屏障</span>
+            </div>
+            <p class="text-xs sm:text-sm text-muted mt-1">制作纯棉内胆套完整包覆海绵，既锁住微弱气味又方便日后拆洗外套。</p>
+          </div>
+        </label>
+
+        <!-- 物料 4（默认勾选：已有） -->
+        <label class="flex items-start gap-3.5 p-4 rounded-2xl bg-cream border border-sand hover:border-caramel/50 cursor-pointer transition">
+          <input type="checkbox" class="custom-check progress-item sr-only" data-id="mat-4" checked />
+          <div class="w-5 h-5 mt-0.5 rounded-md border-2 border-caramel/60 bg-white flex items-center justify-center shrink-0 transition">
+            <svg class="w-3.5 h-3.5 text-white opacity-0 transition" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+          </div>
+          <div class="check-label flex-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="font-bold text-ink">4. 外套层：2m × 3m 车用顶棚绒 / 天鹅绒面料</span>
+              <span class="text-xs px-2 py-0.5 rounded-full bg-morandi text-white font-medium">已有备料</span>
+            </div>
+            <p class="text-xs sm:text-sm text-muted mt-1">幅宽约 1.5m，亲肤耐磨，裁剪时务必保持全部布片单向顺毛一致。</p>
+          </div>
+        </label>
+
+        <!-- 物料 5 -->
+        <label class="flex items-start gap-3.5 p-4 rounded-2xl bg-cream border border-sand hover:border-caramel/50 cursor-pointer transition">
+          <input type="checkbox" class="custom-check progress-item sr-only" data-id="mat-5" />
+          <div class="w-5 h-5 mt-0.5 rounded-md border-2 border-caramel/60 bg-white flex items-center justify-center shrink-0 transition">
+            <svg class="w-3.5 h-3.5 text-white opacity-0 transition" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+          </div>
+          <div class="check-label flex-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="font-bold text-ink">5. 辅料层：防滑点塑底布 + 5号尼龙拉链</span>
+              <span class="text-xs px-2 py-0.5 rounded-full bg-khaki text-ink font-medium">底部拆洗关键</span>
+            </div>
+            <p class="text-xs sm:text-sm text-muted mt-1">防滑点塑布防止宝宝攀爬时沙发打滑；5号尼龙拉链用于底部 U 型大开口，方便塞入海绵。</p>
+          </div>
+        </label>
+      </div>
+    </section>
+
+    <!-- ==================== P4：婴儿安全三道防线 ==================== -->
+    <section id="slide-4" data-slide="4" class="slide-section bg-white rounded-3xl border border-sand shadow-sm p-6 sm:p-8">
+      <div class="mb-6">
+        <span class="text-xs font-bold text-red-700 bg-red-50 px-2.5 py-1 rounded-full">P04 / 10 · 必守红线</span>
+        <h3 class="text-xl sm:text-2xl font-bold text-ink mt-2">婴儿安全三道防线（层层把关）</h3>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <!-- 防线 1 -->
+        <div class="rounded-2xl border-2 border-amber-200 bg-amber-50/50 p-5 space-y-3">
+          <div class="flex items-center gap-2.5">
+            <span class="w-8 h-8 rounded-full bg-amber-500 text-white font-bold flex items-center justify-center text-sm">1</span>
+            <h4 class="font-bold text-ink text-base">海绵把关：无味环保</h4>
+          </div>
+          <p class="text-sm text-ink/80 leading-relaxed">
+            下单时明确要求<strong>“车用级环保海绵”</strong>。收到货第一时间凑近深闻，如果带有刺鼻化工味或明显异味，<strong>坚决退换，绝不凑合</strong>。
+          </p>
+        </div>
+
+        <!-- 防线 2 -->
+        <div class="rounded-2xl border-2 border-red-200 bg-red-50/50 p-5 space-y-3">
+          <div class="flex items-center gap-2.5">
+            <span class="w-8 h-8 rounded-full bg-red-600 text-white font-bold flex items-center justify-center text-sm">2</span>
+            <h4 class="font-bold text-ink text-base">胶水把关：严禁黄胶</h4>
+          </div>
+          <p class="text-sm text-ink/80 leading-relaxed">
+            <strong>绝对禁用普通黄胶、万能胶</strong>（含大量苯与甲醛）。必须选用<strong>水性海绵胶</strong>或专用环保喷胶，以水为溶剂，干透后无毒无味。
+          </p>
+        </div>
+
+        <!-- 防线 3 -->
+        <div class="rounded-2xl border-2 border-morandi/40 bg-morandiLight/60 p-5 space-y-3">
+          <div class="flex items-center gap-2.5">
+            <span class="w-8 h-8 rounded-full bg-morandi text-white font-bold flex items-center justify-center text-sm">3</span>
+            <h4 class="font-bold text-ink text-base">物理隔离：纯棉内胆</h4>
+          </div>
+          <p class="text-sm text-ink/80 leading-relaxed">
+            即使海绵和胶水全部合格，也务必加做一层<strong>全棉旧床单/纯棉内胆套</strong>完整包覆海绵，锁住内部微尘与气味，宝宝接触更安心。
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== P5：五步落地实操总流程 ==================== -->
+    <section id="slide-5" data-slide="5" class="slide-section bg-white rounded-3xl border border-sand shadow-sm p-6 sm:p-8">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6">
+        <div>
+          <span class="text-xs font-bold text-morandi bg-morandiLight px-2.5 py-1 rounded-full">P05 / 10 · 施工总览</span>
+          <h3 class="text-xl sm:text-2xl font-bold text-ink mt-2">五步落地实操总流程</h3>
+        </div>
+        <span class="text-xs text-muted">每完成一步可勾选打卡</span>
+      </div>
+
+      <div class="space-y-3">
+        <!-- Step 1 -->
+        <label class="flex items-start gap-4 p-4 rounded-2xl bg-cream border border-sand cursor-pointer hover:border-morandi/60 transition">
+          <input type="checkbox" class="custom-check progress-item sr-only" data-id="step-1" />
+          <div class="w-5 h-5 mt-1 rounded-md border-2 border-morandi bg-white flex items-center justify-center shrink-0 transition">
+            <svg class="w-3.5 h-3.5 text-white opacity-0 transition" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+          </div>
+          <div class="check-label flex-1">
+            <div class="font-bold text-ink">第一步：备齐材料与环保验味</div>
+            <p class="text-xs sm:text-sm text-muted mt-1">按 P3 清单买齐材料，海绵与胶水到货先闻味通风，确认无刺鼻异味再开工。</p>
+          </div>
+        </label>
+
+        <!-- Step 2 -->
+        <label class="flex items-start gap-4 p-4 rounded-2xl bg-cream border border-sand cursor-pointer hover:border-morandi/60 transition">
+          <input type="checkbox" class="custom-check progress-item sr-only" data-id="step-2" />
+          <div class="w-5 h-5 mt-1 rounded-md border-2 border-morandi bg-white flex items-center justify-center shrink-0 transition">
+            <svg class="w-3.5 h-3.5 text-white opacity-0 transition" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+          </div>
+          <div class="check-label flex-1">
+            <div class="font-bold text-ink">第二步：海绵塑形（核心骨架）</div>
+            <p class="text-xs sm:text-sm text-muted mt-1">厂家数控切好后倾斜角与圆角，到手后双面薄涂水性海绵胶，晾至微粘不拉丝时对准压紧粘合成型。</p>
+          </div>
+        </label>
+
+        <!-- Step 3 -->
+        <label class="flex items-start gap-4 p-4 rounded-2xl bg-cream border border-sand cursor-pointer hover:border-morandi/60 transition">
+          <input type="checkbox" class="custom-check progress-item sr-only" data-id="step-3" />
+          <div class="w-5 h-5 mt-1 rounded-md border-2 border-morandi bg-white flex items-center justify-center shrink-0 transition">
+            <svg class="w-3.5 h-3.5 text-white opacity-0 transition" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+          </div>
+          <div class="check-label flex-1">
+            <div class="font-bold text-ink">第三步：实模拓印与顺毛裁剪</div>
+            <p class="text-xs sm:text-sm text-muted mt-1">异形弧度处用旧报纸包覆海绵拓出纸样，放面料反面画线并外放 <strong>1.0~1.5cm 缝份</strong>，所有布片严格保持<strong>单向顺毛一致</strong>。</p>
+          </div>
+        </label>
+
+        <!-- Step 4 -->
+        <label class="flex items-start gap-4 p-4 rounded-2xl bg-cream border border-sand cursor-pointer hover:border-morandi/60 transition">
+          <input type="checkbox" class="custom-check progress-item sr-only" data-id="step-4" />
+          <div class="w-5 h-5 mt-1 rounded-md border-2 border-morandi bg-white flex items-center justify-center shrink-0 transition">
+            <svg class="w-3.5 h-3.5 text-white opacity-0 transition" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+          </div>
+          <div class="check-label flex-1">
+            <div class="font-bold text-ink">第四步：车缝组装（交给阿姨按序车缝）</div>
+            <p class="text-xs sm:text-sm text-muted mt-1">先将小耳朵夹在顶缝车死 → 贯通大片与左右扶手按记号拼缝 → 装靠背后片 → 底部做 U 型开口装 5 号尼龙拉链。</p>
+          </div>
+        </label>
+
+        <!-- Step 5 -->
+        <label class="flex items-start gap-4 p-4 rounded-2xl bg-cream border border-sand cursor-pointer hover:border-morandi/60 transition">
+          <input type="checkbox" class="custom-check progress-item sr-only" data-id="step-5" />
+          <div class="w-5 h-5 mt-1 rounded-md border-2 border-morandi bg-white flex items-center justify-center shrink-0 transition">
+            <svg class="w-3.5 h-3.5 text-white opacity-0 transition" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+          </div>
+          <div class="check-label flex-1">
+            <div class="font-bold text-ink">第五步：内芯总装与细节收尾</div>
+            <p class="text-xs sm:text-sm text-muted mt-1">拉开底链，挤压装入套好纯棉内胆的海绵，伸手顶实前端和顶角，全身拍打顺毛，拉好拉链并将链头藏入布折防刮伤宝宝。</p>
+          </div>
+        </label>
+      </div>
+    </section>
+
+    <!-- ==================== P6：海绵数控切割图示与下单话术 ==================== -->
+    <section id="slide-6" data-slide="6" class="slide-section bg-white rounded-3xl border border-sand shadow-sm p-6 sm:p-8">
+      <div class="mb-6">
+        <span class="text-xs font-bold text-morandi bg-morandiLight px-2.5 py-1 rounded-full">P06 / 10 · 骨架定制</span>
+        <h3 class="text-xl sm:text-2xl font-bold text-ink mt-2">海绵数控切割图示与客服下单话术</h3>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- 左侧：海绵侧视图与拆解 SVG -->
+        <div class="lg:col-span-7 bg-cream rounded-2xl border border-sand p-4">
+          <div class="text-xs font-bold text-muted mb-2 flex items-center justify-between">
+            <span>海绵骨架数控切割示意（侧视图 + 模块粘合面）</span>
+            <span class="text-morandi">35D-45D 车用级环保海绵</span>
+          </div>
+          <svg viewBox="0 0 560 280" class="w-full h-auto bg-white rounded-xl border border-sand/70">
+            <!-- 网格底纹 -->
+            <defs>
+              <pattern id="foamGrid" width="20" height="20" patternUnits="userSpaceOnUse">
+                <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#F1ECE4" stroke-width="1"/>
+              </pattern>
+            </defs>
+            <rect width="560" height="280" fill="url(#foamGrid)"/>
+
+            <!-- 左侧：侧视图 -->
+            <g transform="translate(25, 25)">
+              <text x="95" y="10" text-anchor="middle" font-size="13" font-weight="bold" fill="#3A322C">侧视图（重点：后倾斜角与圆角）</text>
+              <!-- 底座支撑块 -->
+              <path d="M 30 145 L 185 145 Q 200 145 200 160 L 200 205 Q 200 215 190 215 L 30 215 Z" fill="#F3E5D0" stroke="#B57B52" stroke-width="2"/>
+              <!-- 靠背块（带后倾斜角与顶部圆角） -->
+              <path d="M 30 145 L 48 45 Q 52 30 70 30 Q 88 30 92 48 L 105 145 Z" fill="#FCECD8" stroke="#B57B52" stroke-width="2"/>
+              <!-- 粘合面红线 -->
+              <line x1="30" y1="145" x2="105" y2="145" stroke="#D9534F" stroke-width="3" stroke-dasharray="5 3"/>
+              <!-- 后倾斜角虚线标注 -->
+              <line x1="92" y1="48" x2="92" y2="145" stroke="#688B76" stroke-width="1.5" stroke-dasharray="3 3"/>
+              <path d="M 92 105 A 40 40 0 0 1 100 107" fill="none" stroke="#688B76" stroke-width="2"/>
+              <text x="112" y="88" font-size="11" font-weight="bold" fill="#688B76">靠背后倾斜角</text>
+              <text x="112" y="102" font-size="10" fill="#73685F">(约 8°~10° 更舒适)</text>
+              <!-- 顶部圆角标注 -->
+              <circle cx="70" cy="34" r="14" fill="none" stroke="#B57B52" stroke-width="1.5" stroke-dasharray="3 2"/>
+              <text x="125" y="40" font-size="11" font-weight="bold" fill="#B57B52">顶部圆角处理</text>
+              <!-- 底座标注 -->
+              <text x="115" y="185" text-anchor="middle" font-size="12" font-weight="bold" fill="#8F5D3A">底座支撑块</text>
+              <text x="10" y="140" font-size="10" fill="#D9534F" font-weight="bold">水性胶粘合面</text>
+            </g>
+
+            <!-- 分隔线 -->
+            <line x1="275" y1="30" x2="275" y2="250" stroke="#E2D4C3" stroke-width="1.5" stroke-dasharray="4 4"/>
+
+            <!-- 右侧：立体模块拆解示意 -->
+            <g transform="translate(295, 25)">
+              <text x="120" y="10" text-anchor="middle" font-size="13" font-weight="bold" fill="#3A322C">立体模块拼装示意（4大块）</text>
+              <!-- 左扶手 -->
+              <rect x="20" y="105" width="38" height="105" rx="16" fill="#EFE7DC" stroke="#B57B52" stroke-width="2"/>
+              <text x="39" y="162" text-anchor="middle" font-size="11" fill="#3A322C" writing-mode="tb">左扶手圆角</text>
+              <!-- 右扶手 -->
+              <rect x="182" y="105" width="38" height="105" rx="16" fill="#EFE7DC" stroke="#B57B52" stroke-width="2"/>
+              <text x="201" y="162" text-anchor="middle" font-size="11" fill="#3A322C" writing-mode="tb">右扶手圆角</text>
+              <!-- 中间靠背 -->
+              <rect x="68" y="40" width="104" height="82" rx="18" fill="#FCECD8" stroke="#B57B52" stroke-width="2"/>
+              <text x="120" y="85" text-anchor="middle" font-size="12" font-weight="bold" fill="#8F5D3A">靠背模块</text>
+              <!-- 中间底座 -->
+              <rect x="68" y="132" width="104" height="78" rx="12" fill="#F3E5D0" stroke="#B57B52" stroke-width="2"/>
+              <text x="120" y="175" text-anchor="middle" font-size="12" font-weight="bold" fill="#8F5D3A">坐垫底座</text>
+              <!-- 粘合箭头 -->
+              <path d="M 60 155 L 67 155" stroke="#D9534F" stroke-width="2.5"/>
+              <path d="M 173 155 L 180 155" stroke="#D9534F" stroke-width="2.5"/>
+              <path d="M 120 123 L 120 131" stroke="#D9534F" stroke-width="2.5"/>
+              <text x="120" y="232" text-anchor="middle" font-size="11" fill="#D9534F" font-weight="bold">红色对接处：双面涂水性海绵胶晾微粘压紧</text>
+            </g>
+          </svg>
+        </div>
+
+        <!-- 右侧：一键复制给客服的下单话术 -->
+        <div class="lg:col-span-5 bg-cream rounded-2xl border border-sand p-5 flex flex-col justify-between h-full">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <h4 class="font-bold text-ink text-base">给海绵厂客服的定制话术</h4>
+              <span class="text-xs text-morandi font-medium">淘宝 / 1688 通用</span>
+            </div>
+            <p class="text-xs text-muted mb-3">直接复制下方文字发给海绵定制店铺客服询价下单：</p>
+            <textarea id="vendor-script" rows="8" readonly class="w-full p-3.5 text-xs sm:text-sm bg-white border border-sand rounded-xl text-ink leading-relaxed focus:outline-none focus:border-caramel">你好，我需要定制一套儿童小沙发的异形海绵，要求如下：
+1. 材质：必须用【35D-45D 车用级环保高密度海绵】，要求无刺鼻化工异味（给1-3岁宝宝用）。
+2. 工艺：麻烦用数控切割机加工，靠背部分需要切出【后倾斜角（约8°-10°）】，靠背顶部和左右扶手上方边缘全部做【圆角处理】。
+3. 组装：可以分成底座、靠背、左右扶手切好发我，请问连工带料包邮多少钱？另外店铺有配环保水性海绵胶吗？</textarea>
+          </div>
+          <button onclick="copyVendorScript()" class="mt-4 w-full py-2.5 px-4 rounded-xl bg-caramel hover:bg-caramelDark text-white font-semibold text-sm transition flex items-center justify-center gap-2 shadow-sm">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+            </svg>
+            一键复制定制话术
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== P7：异形裁剪实操贴士 ==================== -->
+    <section id="slide-7" data-slide="7" class="slide-section bg-white rounded-3xl border border-sand shadow-sm p-6 sm:p-8">
+      <div class="mb-6">
+        <span class="text-xs font-bold text-morandi bg-morandiLight px-2.5 py-1 rounded-full">P07 / 10 · 裁剪难点突破</span>
+        <h3 class="text-xl sm:text-2xl font-bold text-ink mt-2">没标细节弧度的异形处怎么剪？（3步零失误拓印法）</h3>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <div class="bg-cream rounded-2xl p-5 border border-sand">
+          <div class="text-xs font-bold text-caramel mb-1">STEP 01 · 实模拓印</div>
+          <h4 class="font-bold text-ink text-base">旧报纸包海绵压折痕</h4>
+          <p class="text-sm text-muted mt-2 leading-relaxed">
+            海绵粘好后，拿旧报纸或牛皮纸直接贴在扶手弧度、靠背转角上，用手沿着海绵边缘压出清晰折痕，用记号笔描线后剪下，这就是<strong>1:1 精准纸样</strong>。
+          </p>
+        </div>
+
+        <div class="bg-cream rounded-2xl p-5 border border-sand">
+          <div class="text-xs font-bold text-caramel mb-1">STEP 02 · 反面外放缝份</div>
+          <h4 class="font-bold text-ink text-base">布料反面画线 + 外扩1.5cm</h4>
+          <p class="text-sm text-muted mt-2 leading-relaxed">
+            把剪好的纸样平铺在车用顶棚绒的<strong>反面</strong>，沿纸样边缘画一圈【最终缝合线】，再用直尺往外均匀扩出 <strong>1.0 ~ 1.5cm</strong> 画出【实际裁剪线】再下剪刀。
+          </p>
+        </div>
+
+        <div class="bg-cream rounded-2xl p-5 border border-sand">
+          <div class="text-xs font-bold text-caramel mb-1">STEP 03 · 顺毛铁律</div>
+          <h4 class="font-bold text-ink text-base">全部布片单向顺毛一致</h4>
+          <p class="text-sm text-muted mt-2 leading-relaxed">
+            用手抚摸绒面，找出“摸起来最顺滑”的方向，在布料反面画上大箭头。<strong>所有裁片必须顺着同一个箭头方向排版</strong>，否则缝完会有明显阴阳色差！
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== P8：交互式裁剪排版与缝合线标注图 ==================== -->
+    <section id="slide-8" data-slide="8" class="slide-section bg-white rounded-3xl border border-sand shadow-sm p-6 sm:p-8">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+        <div>
+          <span class="text-xs font-bold text-caramelDark bg-caramel/15 px-2.5 py-1 rounded-full">P08 / 10 · 给阿姨看的核心施工图</span>
+          <h3 class="text-xl sm:text-2xl font-bold text-ink mt-2">交互式裁剪排版与缝合线标注图（1.5m 幅宽）</h3>
+        </div>
+        <span class="text-xs font-medium text-morandi bg-morandiLight px-3 py-1.5 rounded-xl">👆 点击图中任意裁片，右侧查看尺寸与车缝步骤</span>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- 左侧：高清交互式 SVG 裁剪排版图 -->
+        <div class="lg:col-span-8 bg-cream rounded-2xl border border-sand p-3 sm:p-4 overflow-x-auto">
+          <svg id="pattern-svg" viewBox="0 0 720 520" class="w-full min-w-[540px] h-auto bg-white rounded-xl border border-sand">
+            <defs>
+              <pattern id="cutGrid" width="20" height="20" patternUnits="userSpaceOnUse">
+                <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#EFEAE2" stroke-width="1"/>
+              </pattern>
+            </defs>
+            <!-- 网格背景 -->
+            <rect width="720" height="520" fill="url(#cutGrid)"/>
+
+            <!-- 1.5m 幅宽标注 -->
+            <line x1="24" y1="30" x2="24" y2="335" stroke="#3A322C" stroke-width="1.5"/>
+            <line x1="18" y1="30" x2="30" y2="30" stroke="#3A322C" stroke-width="1.5"/>
+            <line x1="18" y1="335" x2="30" y2="335" stroke="#3A322C" stroke-width="1.5"/>
+            <text x="16" y="185" text-anchor="middle" font-size="12" font-weight="bold" fill="#3A322C" transform="rotate(-90 16 185)">面料幅宽 1.5 m</text>
+
+            <!-- 顺毛方向大箭头 -->
+            <g transform="translate(650, 45)">
+              <line x1="25" y1="10" x2="25" y2="110" stroke="#688B76" stroke-width="3"/>
+              <polygon points="25,120 18,105 32,105" fill="#688B76"/>
+              <text x="25" y="138" text-anchor="middle" font-size="11" font-weight="bold" fill="#688B76">顺毛方向</text>
+              <text x="25" y="152" text-anchor="middle" font-size="10" fill="#688B76">(全部统一)</text>
+            </g>
+
+            <!-- 裁片 1：靠背后片 (70cm × 40cm) -->
+            <g class="pattern-piece" data-piece="back" onclick="selectPiece('back')">
+              <rect class="piece-bg" x="235" y="32" width="210" height="82" rx="4" fill="#E6E2DC" stroke="#3A322C" stroke-width="1.8"/>
+              <!-- 红色虚线最终缝合线 -->
+              <rect x="245" y="42" width="190" height="62" fill="none" stroke="#D9534F" stroke-width="2" stroke-dasharray="6 4"/>
+              <!-- V形对齐凹口 -->
+              <polygon points="340,32 335,40 345,40" fill="#8E44AD"/>
+              <polygon points="340,114 335,106 345,106" fill="#8E44AD"/>
+              <text x="340" y="65" text-anchor="middle" font-size="14" font-weight="bold" fill="#3A322C">靠背后片 (70×40cm)</text>
+              <text x="340" y="83" text-anchor="middle" font-size="11" fill="#D9534F" font-weight="bold">缝份 1.5 cm</text>
+              <text x="340" y="100" text-anchor="middle" font-size="11" fill="#2E7D32" font-weight="bold">对齐记号 B-B</text>
+            </g>
+
+            <!-- 裁片 2：贯通大片 (180cm × 80cm) -->
+            <g class="pattern-piece selected" data-piece="main" onclick="selectPiece('main')">
+              <path class="piece-bg" d="M 110 135 L 570 135 L 570 165 Q 570 175 585 175 L 610 175 L 610 325 L 70 325 L 70 175 L 95 175 Q 110 175 110 165 Z" fill="#E6E2DC" stroke="#3A322C" stroke-width="1.8"/>
+              <!-- 红色虚线缝合线 -->
+              <path d="M 120 145 L 560 145 L 560 170 Q 560 185 580 185 L 600 185 L 600 315 L 80 315 L 80 185 L 100 185 Q 120 185 120 170 Z" fill="none" stroke="#D9534F" stroke-width="2" stroke-dasharray="6 4"/>
+              <!-- 对齐凹口 -->
+              <polygon points="340,135 335,143 345,143" fill="#8E44AD"/>
+              <text x="340" y="160" text-anchor="middle" font-size="11" fill="#2E7D32" font-weight="bold">B-B (接靠背后片)</text>
+              <text x="340" y="225" text-anchor="middle" font-size="16" font-weight="bold" fill="#3A322C">贯通大片（靠背正面 + 坐面 + 前围）</text>
+              <text x="340" y="248" text-anchor="middle" font-size="13" fill="#3A322C">长 180 cm × 宽 80 cm</text>
+              <text x="340" y="272" text-anchor="middle" font-size="11" fill="#D9534F" font-weight="bold">顶边/转角缝份 1.5 cm · 侧边/底边缝份 1.0 cm</text>
+              <text x="145" y="198" font-size="10" fill="#B57B52" font-weight="bold">转角剪牙口/褶裥</text>
+              <text x="115" y="305" font-size="10" fill="#2980B9" font-weight="bold">记号 A-A</text>
+              <text x="530" y="305" font-size="10" fill="#D9534F" font-weight="bold">底角打结加固</text>
+            </g>
+
+            <!-- 裁片 3：左右扶手组合片 (60cm × 50cm × 2) -->
+            <g class="pattern-piece" data-piece="armrest" onclick="selectPiece('armrest')">
+              <!-- 左扶手 -->
+              <rect class="piece-bg" x="70" y="355" width="165" height="120" rx="4" fill="#E6E2DC" stroke="#3A322C" stroke-width="1.8"/>
+              <rect x="78" y="363" width="149" height="104" fill="none" stroke="#D9534F" stroke-width="2" stroke-dasharray="6 4"/>
+              <text x="152" y="408" text-anchor="middle" font-size="13" font-weight="bold" fill="#3A322C">左扶手组合片</text>
+              <text x="152" y="427" text-anchor="middle" font-size="11" fill="#3A322C">60 × 50 cm</text>
+              <text x="152" y="445" text-anchor="middle" font-size="11" fill="#8E44AD" font-weight="bold">C-C · 缝份 1.0cm</text>
+              <!-- 右扶手 -->
+              <rect class="piece-bg" x="255" y="355" width="165" height="120" rx="4" fill="#E6E2DC" stroke="#3A322C" stroke-width="1.8"/>
+              <rect x="263" y="363" width="149" height="104" fill="none" stroke="#D9534F" stroke-width="2" stroke-dasharray="6 4"/>
+              <text x="337" y="408" text-anchor="middle" font-size="13" font-weight="bold" fill="#3A322C">右扶手组合片</text>
+              <text x="337" y="427" text-anchor="middle" font-size="11" fill="#3A322C">60 × 50 cm</text>
+              <text x="337" y="445" text-anchor="middle" font-size="11" fill="#8E44AD" font-weight="bold">C-C · 缝份 1.0cm</text>
+            </g>
+
+            <!-- 裁片 4：小耳朵 (15cm × 10cm × 2对) -->
+            <g class="pattern-piece" data-piece="ears" onclick="selectPiece('ears')">
+              <path class="piece-bg" d="M 445 400 Q 445 358 480 358 Q 515 358 515 400 Z" fill="#E6E2DC" stroke="#3A322C" stroke-width="1.8"/>
+              <path d="M 453 394 Q 453 366 480 366 Q 507 366 507 394 Z" fill="none" stroke="#D9534F" stroke-width="1.8" stroke-dasharray="4 3"/>
+              <text x="480" y="388" text-anchor="middle" font-size="11" font-weight="bold" fill="#3A322C">小耳朵 D-D</text>
+              <path class="piece-bg" d="M 445 468 Q 445 426 480 426 Q 515 426 515 468 Z" fill="#E6E2DC" stroke="#3A322C" stroke-width="1.8"/>
+              <path d="M 453 462 Q 453 434 480 434 Q 507 434 507 462 Z" fill="none" stroke="#D9534F" stroke-width="1.8" stroke-dasharray="4 3"/>
+              <text x="480" y="456" text-anchor="middle" font-size="11" font-weight="bold" fill="#3A322C">15×10cm ×2对</text>
+            </g>
+
+            <!-- 裁片 5：防滑点塑底布 + U型拉链开口 -->
+            <g class="pattern-piece" data-piece="bottom" onclick="selectPiece('bottom')">
+              <rect class="piece-bg" x="540" y="355" width="150" height="120" rx="6" fill="#E8F0EB" stroke="#688B76" stroke-width="1.8"/>
+              <!-- U型拉链粗虚线 -->
+              <path d="M 558 372 L 558 455 L 672 455 L 672 372" fill="none" stroke="#B57B52" stroke-width="3.5" stroke-dasharray="7 4"/>
+              <text x="615" y="405" text-anchor="middle" font-size="12" font-weight="bold" fill="#3A322C">防滑点塑底布</text>
+              <text x="615" y="425" text-anchor="middle" font-size="11" fill="#B57B52" font-weight="bold">U型5号尼龙拉链</text>
+              <text x="615" y="443" text-anchor="middle" font-size="10" fill="#688B76">两侧端点倒针加固</text>
+            </g>
+
+            <!-- 图例说明 -->
+            <g transform="translate(70, 492)">
+              <line x1="0" y1="8" x2="28" y2="8" stroke="#D9534F" stroke-width="2" stroke-dasharray="5 3"/>
+              <text x="34" y="12" font-size="11" fill="#3A322C">最终缝合线</text>
+              <polygon points="120,3 115,12 125,12" fill="#8E44AD"/>
+              <text x="132" y="12" font-size="11" fill="#3A322C">V形对齐凹口</text>
+              <line x1="225" y1="8" x2="253" y2="8" stroke="#B57B52" stroke-width="3" stroke-dasharray="6 3"/>
+              <text x="260" y="12" font-size="11" fill="#3A322C">U型底部拉链位</text>
+            </g>
+          </svg>
+        </div>
+
+        <!-- 右侧：动态联动详情面板 -->
+        <div class="lg:col-span-4 bg-cream rounded-2xl border border-sand p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-sand pb-3">
+            <span id="piece-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-caramel text-white">当前选中</span>
+            <span id="piece-marker" class="text-xs font-bold text-morandi">记号：A-A / B-B</span>
+          </div>
+          <div>
+            <h4 id="piece-title" class="text-lg font-bold text-ink">贯通大片（靠背正面+坐面+前围）</h4>
+            <div class="mt-3 grid grid-cols-2 gap-2.5 text-xs">
+              <div class="bg-white p-2.5 rounded-xl border border-sand">
+                <div class="text-muted">裁剪尺寸</div>
+                <div id="piece-size" class="font-bold text-ink mt-0.5">180 cm × 80 cm</div>
+              </div>
+              <div class="bg-white p-2.5 rounded-xl border border-sand">
+                <div class="text-muted">预留缝份</div>
+                <div id="piece-seam" class="font-bold text-red-600 mt-0.5">转角1.5 / 侧底1.0cm</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white p-3.5 rounded-xl border border-sand space-y-2">
+            <div class="text-xs font-bold text-caramelDark">🧵 阿姨车缝操作要点</div>
+            <p id="piece-steps" class="text-xs sm:text-sm text-ink/85 leading-relaxed">
+              先将小耳朵夹在顶部 B-B 缝口中一起车死；接着将贯通大片左右两侧分别与左右扶手组合片（C-C）对齐拼缝；转角受力处剪小牙口并打回针加固。
+            </p>
+          </div>
+
+          <div class="bg-morandiLight/70 p-3 rounded-xl text-xs text-morandi font-medium">
+            <span id="piece-tip">💡 顺毛提醒：整片贯通裁剪，务必从靠背顶部顺毛向下至坐面前端，摸起来最顺滑。</span>
+          </div>
+
+          <!-- 快捷切换按钮（方便手机端点击） -->
+          <div class="pt-1">
+            <div class="text-xs text-muted mb-2">快速切换部位查看：</div>
+            <div class="flex flex-wrap gap-1.5">
+              <button onclick="selectPiece('main')" class="px-2.5 py-1 text-xs rounded-lg bg-white border border-sand hover:border-caramel">贯通大片</button>
+              <button onclick="selectPiece('back')" class="px-2.5 py-1 text-xs rounded-lg bg-white border border-sand hover:border-caramel">靠背后片</button>
+              <button onclick="selectPiece('armrest')" class="px-2.5 py-1 text-xs rounded-lg bg-white border border-sand hover:border-caramel">左右扶手</button>
+              <button onclick="selectPiece('ears')" class="px-2.5 py-1 text-xs rounded-lg bg-white border border-sand hover:border-caramel">小耳朵</button>
+              <button onclick="selectPiece('bottom')" class="px-2.5 py-1 text-xs rounded-lg bg-white border border-sand hover:border-caramel">防滑底+拉链</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== P9：成品效果图预览与面料配色切换 ==================== -->
+    <section id="slide-9" data-slide="9" class="slide-section bg-white rounded-3xl border border-sand shadow-sm p-6 sm:p-8">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+        <div>
+          <span class="text-xs font-bold text-morandi bg-morandiLight px-2.5 py-1 rounded-full">P09 / 10 · 最终样品预览</span>
+          <h3 class="text-xl sm:text-2xl font-bold text-ink mt-2">成品效果图预览与顶棚绒配色切换</h3>
+        </div>
+        <button id="toggle-callouts-btn" onclick="toggleCallouts()" class="px-3.5 py-1.5 text-xs font-semibold rounded-xl bg-khaki hover:bg-sand text-ink transition self-start sm:self-auto">
+          隐藏/显示细节标注点
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+        <!-- 立体感成品插画 SVG -->
+        <div class="lg:col-span-8 bg-gradient-to-b from-cream to-khaki/40 rounded-2xl border border-sand p-4 relative">
+          <svg id="preview-svg" viewBox="0 0 600 360" class="w-full h-auto">
+            <defs>
+              <linearGradient id="sofaHighlight" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.35"/>
+                <stop offset="100%" stop-color="#000000" stop-opacity="0.08"/>
+              </linearGradient>
+              <filter id="softShadow" x="-10%" y="-10%" width="120%" height="120%">
+                <feDropShadow dx="0" dy="8" stdDeviation="8" flood-color="#3A322C" flood-opacity="0.12"/>
+              </filter>
+            </defs>
+
+            <!-- 地面柔光阴影 -->
+            <ellipse cx="265" cy="312" rx="185" ry="20" fill="#DCD2C4"/>
+            <ellipse cx="495" cy="312" rx="58" ry="11" fill="#DCD2C4"/>
+
+            <!-- 沙发主体组 -->
+            <g filter="url(#softShadow)">
+              <!-- 小耳朵（夹在顶缝） -->
+              <path class="sofa-fabric-dark" d="M 145 105 Q 130 58 168 62 Q 195 66 192 102 Z" fill="#C2C5CA"/>
+              <path class="sofa-fabric-dark" d="M 385 105 Q 400 58 362 62 Q 335 66 338 102 Z" fill="#C2C5CA"/>
+              <path d="M 155 96 Q 148 72 168 74 Q 182 76 181 95 Z" fill="#FFFFFF" opacity="0.25"/>
+              <path d="M 375 96 Q 382 72 362 74 Q 348 76 349 95 Z" fill="#FFFFFF" opacity="0.25"/>
+
+              <!-- 靠背主体（圆润饱满微倾） -->
+              <rect class="sofa-fabric" x="120" y="88" width="290" height="145" rx="46" fill="#D6D8DC"/>
+              <rect x="120" y="88" width="290" height="145" rx="46" fill="url(#sofaHighlight)"/>
+
+              <!-- 坐垫主体 -->
+              <rect class="sofa-fabric-mid" x="122" y="195" width="286" height="108" rx="28" fill="#CBCED3"/>
+              <rect x="122" y="195" width="286" height="108" rx="28" fill="url(#sofaHighlight)"/>
+
+              <!-- 坐垫前缘缝线细节 -->
+              <path d="M 145 235 Q 265 245 385 235" fill="none" stroke="#FFFFFF" stroke-width="2" opacity="0.4"/>
+
+              <!-- 左扶手（宽厚圆角） -->
+              <rect class="sofa-fabric" x="78" y="158" width="76" height="145" rx="34" fill="#D6D8DC"/>
+              <rect x="78" y="158" width="76" height="145" rx="34" fill="url(#sofaHighlight)"/>
+
+              <!-- 右扶手（宽厚圆角） -->
+              <rect class="sofa-fabric" x="376" y="158" width="76" height="145" rx="34" fill="#D6D8DC"/>
+              <rect x="376" y="158" width="76" height="145" rx="34" fill="url(#sofaHighlight)"/>
+
+              <!-- 底部防滑点塑边与隐藏拉链示意 -->
+              <path d="M 110 301 L 420 301" stroke="#688B76" stroke-width="4" stroke-dasharray="6 4" stroke-linecap="round"/>
+            </g>
+
+            <!-- 右侧：剩余顶棚绒制作的配套小抱枕 -->
+            <g filter="url(#softShadow)" transform="translate(448, 222)">
+              <rect class="sofa-fabric" x="0" y="0" width="92" height="84" rx="22" fill="#D6D8DC" transform="rotate(-6 46 42)"/>
+              <rect x="0" y="0" width="92" height="84" rx="22" fill="url(#sofaHighlight)" transform="rotate(-6 46 42)"/>
+              <circle cx="46" cy="42" r="5" fill="#FFFFFF" opacity="0.45"/>
+            </g>
+
+            <!-- 细节标注点层（可开关） -->
+            <g id="preview-callouts">
+              <!-- 标注 1：小耳朵 -->
+              <circle class="callout-dot" cx="166" cy="76" r="6" fill="#B57B52" stroke="#FFFFFF" stroke-width="2"/>
+              <line x1="160" y1="70" x2="115" y2="42" stroke="#B57B52" stroke-width="1.5"/>
+              <rect x="18" y="24" width="102" height="24" rx="8" fill="#FFFFFF" stroke="#E2D4C3"/>
+              <text x="69" y="40" text-anchor="middle" font-size="11" font-weight="bold" fill="#3A322C">小耳朵顶缝夹车</text>
+
+              <!-- 标注 2：圆角防磕碰 -->
+              <circle class="callout-dot" cx="422" cy="175" r="6" fill="#B57B52" stroke="#FFFFFF" stroke-width="2"/>
+              <line x1="428" y1="170" x2="475" y2="125" stroke="#B57B52" stroke-width="1.5"/>
+              <rect x="448" y="102" width="120" height="24" rx="8" fill="#FFFFFF" stroke="#E2D4C3"/>
+              <text x="508" y="118" text-anchor="middle" font-size="11" font-weight="bold" fill="#3A322C">全圆角软包防磕碰</text>
+
+              <!-- 标注 3：底部防滑+隐藏链头 -->
+              <circle class="callout-dot" cx="265" cy="301" r="6" fill="#688B76" stroke="#FFFFFF" stroke-width="2"/>
+              <rect x="172" y="322" width="186" height="24" rx="8" fill="#FFFFFF" stroke="#688B76"/>
+              <text x="265" y="338" text-anchor="middle" font-size="11" font-weight="bold" fill="#688B76">防滑点塑底 + 隐藏拉链头</text>
+
+              <!-- 标注 4：余料小抱枕 -->
+              <circle class="callout-dot" cx="495" cy="240" r="6" fill="#B57B52" stroke="#FFFFFF" stroke-width="2"/>
+              <rect x="442" y="182" width="126" height="24" rx="8" fill="#FFFFFF" stroke="#E2D4C3"/>
+              <text x="505" y="198" text-anchor="middle" font-size="11" font-weight="bold" fill="#8F5D3A">剩余布料配套小抱枕</text>
+            </g>
+          </svg>
+        </div>
+
+        <!-- 右侧：面料配色切换器 -->
+        <div class="lg:col-span-4 space-y-4">
+          <div class="bg-cream rounded-2xl border border-sand p-5">
+            <h4 class="font-bold text-ink text-base mb-1">车用顶棚绒颜色预览</h4>
+            <p class="text-xs text-muted mb-4">点击色卡，实时预览不同颜色顶棚绒的成品效果：</p>
+            <div class="grid grid-cols-2 gap-3">
+              <button onclick="setSofaColor('#D6D8DC', '#CBCED3', '#C2C5CA', '浅云灰（经典耐脏）')" class="flex items-center gap-2.5 p-2.5 rounded-xl bg-white border-2 border-caramel text-left transition hover:shadow-sm">
+                <span class="w-6 h-6 rounded-full bg-[#D6D8DC] border border-gray-300 shrink-0"></span>
+                <span class="text-xs font-bold text-ink">浅云灰</span>
+              </button>
+              <button onclick="setSofaColor('#F3ECE1', '#EAE0D2', '#DFD3C2', '暖米白（治愈奶油）')" class="flex items-center gap-2.5 p-2.5 rounded-xl bg-white border border-sand hover:border-caramel text-left transition hover:shadow-sm">
+                <span class="w-6 h-6 rounded-full bg-[#F3ECE1] border border-stone-300 shrink-0"></span>
+                <span class="text-xs font-bold text-ink">暖米白</span>
+              </button>
+              <button onclick="setSofaColor('#DFCBB6', '#D4BE9F', '#C7AF91', '燕麦奶茶（温馨百搭）')" class="flex items-center gap-2.5 p-2.5 rounded-xl bg-white border border-sand hover:border-caramel text-left transition hover:shadow-sm">
+                <span class="w-6 h-6 rounded-full bg-[#DFCBB6] border border-amber-200 shrink-0"></span>
+                <span class="text-xs font-bold text-ink">燕麦奶茶</span>
+              </button>
+              <button onclick="setSofaColor('#C9B398', '#BCA487', '#AE9577', '浅卡其（复古质感）')" class="flex items-center gap-2.5 p-2.5 rounded-xl bg-white border border-sand hover:border-caramel text-left transition hover:shadow-sm">
+                <span class="w-6 h-6 rounded-full bg-[#C9B398] border border-amber-300 shrink-0"></span>
+                <span class="text-xs font-bold text-ink">浅卡其</span>
+              </button>
+            </div>
+            <div class="mt-4 pt-3 border-t border-sand text-xs text-muted">
+              当前预览：<strong id="current-color-name" class="text-caramelDark">浅云灰（经典耐脏）</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== P10：完工验收标准与风险防坑 ==================== -->
+    <section id="slide-10" data-slide="10" class="slide-section bg-white rounded-3xl border border-sand shadow-sm p-6 sm:p-8">
+      <div class="mb-6">
+        <span class="text-xs font-bold text-morandi bg-morandiLight px-2.5 py-1 rounded-full">P10 / 10 · 验收与收尾</span>
+        <h3 class="text-xl sm:text-2xl font-bold text-ink mt-2">完工验收标准与常见风险防坑</h3>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- 验收清单 -->
+        <div class="bg-morandiLight/50 rounded-2xl border border-morandi/30 p-5 space-y-3">
+          <h4 class="font-bold text-morandi text-base flex items-center gap-2">
+            <span>✅ 完工验收三大标准</span>
+          </h4>
+          <ul class="space-y-2.5 text-sm text-ink/90">
+            <li class="flex items-start gap-2">
+              <span class="text-morandi font-bold">1.</span>
+              <span><strong>无异味：</strong>凑近沙发坐面和靠背闻，无海绵刺鼻味或胶水味，可直接给宝宝使用。</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="text-morandi font-bold">2.</span>
+              <span><strong>饱满挺括：</strong>前端与顶角已用手顶实，外观圆润无歪斜、无明显多余褶皱。</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="text-morandi font-bold">3.</span>
+              <span><strong>拉链隐藏：</strong>底部 U 型拉链拉合顺滑，拉链头完全藏入布折内，防止刮伤宝宝或地板。</span>
+            </li>
+          </ul>
+        </div>
+
+        <!-- 风险应对卡片 -->
+        <div class="bg-cream rounded-2xl border border-sand p-5 space-y-3">
+          <h4 class="font-bold text-caramelDark text-base flex items-center gap-2">
+            <span>🛡️ 常见制作风险防坑指南</span>
+          </h4>
+          <ul class="space-y-2.5 text-sm text-ink/90">
+            <li class="flex items-start gap-2">
+              <span class="text-caramel font-bold">•</span>
+              <span><strong>转角防拉裂：</strong>弧度与转角处务必留足 <strong>1.5cm 缝份</strong>，车缝后剪小牙口并用缝纫机打回针加固。</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="text-caramel font-bold">•</span>
+              <span><strong>拉链受力过大：</strong>底部 U 型开口两侧端点在塞海绵时最受力，车缝时必须反复<strong>倒针加固 3~4 次</strong>。</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="text-caramel font-bold">•</span>
+              <span><strong>泡棉粘合牢固度：</strong>水性海绵胶切忌涂完立刻贴！需<strong>双面薄涂，晾 1~2 分钟至微粘不沾手</strong>再对齐压紧。</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- 底部打印导出按钮 -->
+      <div class="mt-6 pt-5 border-t border-sand flex flex-col sm:flex-row items-center justify-between gap-4 no-print">
+        <p class="text-xs sm:text-sm text-muted">建议将本页面导出为 PDF 或直接打印，方便阿姨在缝纫机旁随时对照。</p>
+        <button onclick="window.print()" class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-morandi hover:bg-morandi/90 text-white font-semibold text-sm shadow-sm transition flex items-center justify-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
+          </svg>
+          打印 / 导出 PDF 施工单
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- PPT 模式底部翻页控制栏 -->
+  <div id="ppt-controls" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 bg-ink/95 text-white px-4 py-2.5 rounded-2xl shadow-xl items-center gap-4 backdrop-blur-md no-print">
+    <button onclick="changeSlide(-1)" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-xs sm:text-sm font-medium transition">
+      ← 上一页
+    </button>
+    <div class="text-xs sm:text-sm font-bold tracking-wider min-w-[76px] text-center">
+      <span id="ppt-current">1</span> / 10
+    </div>
+    <button onclick="changeSlide(1)" class="px-3 py-1.5 rounded-xl bg-caramel hover:bg-caramelDark text-xs sm:text-sm font-medium transition">
+      下一页 →
+    </button>
+  </div>
+
+  <!-- 全局轻提示 Toast（替代 alert） -->
+  <div id="toast" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-ink text-white text-xs sm:text-sm font-medium shadow-lg opacity-0 pointer-events-none transition-opacity duration-300">
+    提示信息
+  </div>
+
+  <script>
+    // ==================== 1. 状态与模式切换 ====================
+    let currentMode = 'web';
+    let currentSlide = 1;
+    const totalSlides = 10;
+
+    function setMode(mode) {
+      currentMode = mode;
+      const btnWeb = document.getElementById('btn-web-mode');
+      const btnPpt = document.getElementById('btn-ppt-mode');
+
+      if (mode === 'ppt') {
+        document.body.classList.add('ppt-mode');
+        btnPpt.classList.add('bg-white', 'text-caramelDark', 'shadow-sm');
+        btnPpt.classList.remove('text-muted');
+        btnWeb.classList.remove('bg-white', 'text-caramelDark', 'shadow-sm');
+        btnWeb.classList.add('text-muted');
+        showSlide(currentSlide);
+        showToast('已切换至 PPT 十页演示模式（支持键盘 ← → 翻页）');
+      } else {
+        document.body.classList.remove('ppt-mode');
+        btnWeb.classList.add('bg-white', 'text-caramelDark', 'shadow-sm');
+        btnWeb.classList.remove('text-muted');
+        btnPpt.classList.remove('bg-white', 'text-caramelDark', 'shadow-sm');
+        btnPpt.classList.add('text-muted');
+        showToast('已切换至网页全景滚动指南');
+      }
+    }
+
+    function showSlide(n) {
+      if (n < 1) n = 1;
+      if (n > totalSlides) n = totalSlides;
+      currentSlide = n;
+      document.querySelectorAll('.slide-section').forEach(sec => {
+        sec.classList.remove('active-slide');
+      });
+      const active = document.querySelector(`.slide-section[data-slide="${currentSlide}"]`);
+      if (active) active.classList.add('active-slide');
+      document.getElementById('ppt-current').textContent = currentSlide;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function changeSlide(delta) {
+      showSlide(currentSlide + delta);
+    }
+
+    // 键盘左右键支持 PPT 翻页
+    document.addEventListener('keydown', (e) => {
+      if (currentMode !== 'ppt') return;
+      if (e.key === 'ArrowRight' || e.key === 'PageDown') changeSlide(1);
+      if (e.key === 'ArrowLeft' || e.key === 'PageUp') changeSlide(-1);
+    });
+
+    // ==================== 2. 顶部进度条统计 ====================
+    function updateProgress() {
+      const items = document.querySelectorAll('.progress-item');
+      const total = items.length;
+      let checked = 0;
+      items.forEach(item => { if (item.checked) checked++; });
+      const percent = Math.round((checked / total) * 100);
+      document.getElementById('progress-bar').style.width = percent + '%';
+      document.getElementById('progress-text').textContent = `${checked} / ${total} 项已完成 (${percent}%)`;
+    }
+
+    document.querySelectorAll('.progress-item').forEach(cb => {
+      cb.addEventListener('change', updateProgress);
+    });
+
+    // ==================== 3. 一键复制海绵厂客服话术 ====================
+    function copyVendorScript() {
+      const textarea = document.getElementById('vendor-script');
+      textarea.select();
+      textarea.setSelectionRange(0, 99999);
+      try {
+        document.execCommand('copy');
+        showToast('✅ 定制话术已复制，可直接粘贴发给海绵厂客服！');
+      } catch (err) {
+        showToast('请手动全选文本框内容进行复制');
+      }
+    }
+
+    // ==================== 4. 交互式裁剪排版图数据联动 ====================
+    const pieceData = {
+      main: {
+        title: '贯通大片（靠背正面+坐面+前围）',
+        marker: '记号：A-A / B-B',
+        size: '180 cm × 80 cm',
+        seam: '转角1.5 / 侧底1.0cm',
+        steps: '先将小耳朵夹在顶部 B-B 缝口中一起车死；接着将贯通大片左右两侧分别与左右扶手组合片（C-C）对齐拼缝；转角受力处剪小牙口并打回针加固。',
+        tip: '💡 顺毛提醒：整片贯通裁剪，务必从靠背顶部顺毛向下至坐面前端，摸起来最顺滑。'
+      },
+      back: {
+        title: '靠背后片',
+        marker: '记号：B-B',
+        size: '70 cm × 40 cm',
+        seam: '四周统一 1.5 cm',
+        steps: '在贯通大片与左右扶手拼缝完成后，将靠背后片顶边与贯通大片顶边（B-B 凹口）对齐车缝，左右两侧与扶手后缘缝合。',
+        tip: '💡 顺毛提醒：顺毛方向保持从上往下，与正面靠背毛向一致。'
+      },
+      armrest: {
+        title: '左、右扶手组合片（共2片）',
+        marker: '记号：C-C',
+        size: '60 cm × 50 cm (×2)',
+        seam: '四周统一 1.0 cm',
+        steps: '注意左右镜像对称裁剪！先按海绵实模拓印修正上方圆角弧度，再将 C-C 记号边与贯通大片两侧精确对齐拼缝。',
+        tip: '💡 顺毛提醒：两片扶手务必保持同向顺毛，避免左右扶手出现色差。'
+      },
+      ears: {
+        title: '可爱小耳朵（共2对 / 4小片）',
+        marker: '记号：D-D',
+        size: '15 cm × 10 cm (×2对)',
+        seam: '弧边 1.0 cm',
+        steps: '每对正面相对车缝弧边，留底口翻正并塞入少许铺棉使其立体；在拼接靠背顶缝（B-B）时，直接将耳朵底口夹在两层布中间一起车死！',
+        tip: '💡 细节提示：车死前先用珠针固定左右对称位置，再上缝纫机。'
+      },
+      bottom: {
+        title: '防滑点塑底布 + U型拉链开口',
+        marker: '底部拆洗总装口',
+        size: '按底座实测 + 1.5cm',
+        seam: '四周 1.5 cm',
+        steps: '最后一步安装！在底部下沿做 U 型大开口装上 5 号尼龙拉链，拉链两端务必反复倒针加固 3~4 次；拉链头末端留一小段布折用于隐藏链头。',
+        tip: '💡 安全提醒：点塑颗粒面朝下接触地板，防止宝宝攀爬时沙发滑动。'
+      }
+    };
+
+    function selectPiece(key) {
+      const data = pieceData[key];
+      if (!data) return;
+      document.querySelectorAll('.pattern-piece').forEach(el => el.classList.remove('selected'));
+      const target = document.querySelector(`.pattern-piece[data-piece="${key}"]`);
+      if (target) target.classList.add('selected');
+
+      document.getElementById('piece-title').textContent = data.title;
+      document.getElementById('piece-marker').textContent = data.marker;
+      document.getElementById('piece-size').textContent = data.size;
+      document.getElementById('piece-seam').textContent = data.seam;
+      document.getElementById('piece-steps').textContent = data.steps;
+      document.getElementById('piece-tip').textContent = data.tip;
+    }
+
+    // ==================== 5. 成品效果图配色切换与标注开关 ====================
+    function setSofaColor(mainColor, midColor, darkColor, name) {
+      document.querySelectorAll('.sofa-fabric').forEach(el => el.setAttribute('fill', mainColor));
+      document.querySelectorAll('.sofa-fabric-mid').forEach(el => el.setAttribute('fill', midColor));
+      document.querySelectorAll('.sofa-fabric-dark').forEach(el => el.setAttribute('fill', darkColor));
+      document.getElementById('current-color-name').textContent = name;
+    }
+
+    let calloutsVisible = true;
+    function toggleCallouts() {
+      calloutsVisible = !calloutsVisible;
+      document.getElementById('preview-callouts').style.display = calloutsVisible ? 'block' : 'none';
+    }
+
+    // ==================== 6. 轻提示工具 ====================
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('opacity-0');
+      toast.classList.add('opacity-100');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('opacity-100');
+        toast.classList.add('opacity-0');
+      }, 2400);
+    }
+
+    // 初始化
+    window.onload = function () {
+      updateProgress();
+      selectPiece('main');
+    };
+  </script>
+</body>
+</html>
